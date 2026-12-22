@@ -1,8 +1,8 @@
 ;;; modusline.el --- A fast and simple mode-line for viemacs's vim mode
 
 ;; Author: Ernest van der Linden  <hello@ernestoz.com>
-;; Version: 0.2.1
-;; Package-Requires: ((emacs "24.4"))
+;; Version: 0.2.2
+;; Package-Requires: ((emacs "28.1"))
 ;; Keywords: line, convenience
 ;; URL: https://github.com/ernstvanderlinden/emacs-modusline
 
@@ -154,6 +154,14 @@ default then, and the list was not hidden."
 (defvar modusline--default-mode-line-format 
   (default-value 'mode-line-format))
 
+(defun modusline--literal (string)
+  "STRING with each % doubled, so that the mode line shows it as it is.
+What an `:eval' returns is read as a mode line format once more: a % that
+is text by then (73%, a file named 100% sure.txt) began a construct there
+and was dropped.  The %-constructs of a mode's name or lighter are filled
+in before this."
+  (string-replace "%" "%%" string))
+
 (defun modusline-visible-minor-modes ()
   "Returns a string of minor modes, excluding `modusline-hidden-minor-modes'."
   (format-mode-line
@@ -173,9 +181,9 @@ default then, and the list was not hidden."
                   display (min-width (5.0)))
      mode-line-frame-identification
      ;; Replace standard buffer identification with our custom one
-     (:eval (modusline--buffer-identification)) "   "
+     (:eval (modusline--literal (modusline--buffer-identification))) "   "
      mode-line-position
-     (:eval (modusline-visible-minor-modes))
+     (:eval (modusline--literal (modusline-visible-minor-modes)))
      (:eval (propertize 
              (concat 
               " "
@@ -188,7 +196,7 @@ default then, and the list was not hidden."
      (vc-mode vc-mode) "  "
      mode-line-misc-info
      "  "
-     (:eval (propertize (format-mode-line mode-name)
+     (:eval (propertize (modusline--literal (format-mode-line mode-name))
                         'face 'modusline-mode-face)))))
 
 (defun modusline--backup-mode-line-format ()
